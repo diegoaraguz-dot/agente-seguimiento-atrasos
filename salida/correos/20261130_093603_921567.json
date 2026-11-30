@@ -1,0 +1,5 @@
+{
+  "para": "esteban.ruiz@example.com",
+  "asunto": "Tareas atrasadas - Proyecto Patos",
+  "cuerpo": "Hola Esteban,\n\nTienes las siguientes tareas atrasadas en el proyecto Patos:\n\n- Patos 2: Conseguir material para parámetros (cupones) (44 días de atraso, Prioridad: ALTA)\n- Patos 1: Acondicionar soldadora (35 días de atraso, Prioridad: ALTA)\n- Patos 3: Acoplar alimentador de tuercas a soldadora (27 días de atraso, Prioridad: MEDIA)\n\n¿Cuál es tu nueva fecha compromiso?"
+}

@@ -1,0 +1,14 @@
+{"fecha": "2026-11-30T10:14:46", "tipo": "entrada_bloqueada", "motivo": "entrada_vacia"}
+{"fecha": "2026-11-30T10:14:48", "tipo": "herramienta_bloqueada", "herramienta": "consultar_atrasos", "motivo": "Parámetros inválidos: fecha_corte: Value error, '2026-02-31' no es una fecha real con formato AAAA-MM-DD (ejemplo: 2026-10-08)"}
+{"fecha": "2026-11-30T10:15:01", "tipo": "herramienta_bloqueada", "herramienta": "registrar_en_hoja", "motivo": "Parámetros inválidos: filas.0.tarea_id: String should match pattern '^(Patos|Pingüinos) \\d{1,2}$'; filas.0.dias_atraso: Input should be greater than or equal to 0"}
+{"fecha": "2026-11-30T10:15:04", "tipo": "herramienta_bloqueada", "herramienta": "tavily_search", "motivo": "La herramienta 'tavily_search' no existe."}
+{"fecha": "2026-11-30T10:22:43", "tipo": "entrada_bloqueada", "motivo": "entrada_vacia"}
+{"fecha": "2026-11-30T10:23:10", "tipo": "herramienta_bloqueada", "herramienta": "tavily_search", "motivo": "La herramienta 'tavily_search' no existe."}
+{"fecha": "2026-11-30T10:24:11", "tipo": "limite_pasos", "pasos": 8}
+{"fecha": "2026-11-30T10:24:15", "tipo": "entrada_bloqueada", "motivo": "entrada_vacia"}
+{"fecha": "2026-11-30T10:24:17", "tipo": "herramienta_bloqueada", "herramienta": "registrar_en_hoja", "motivo": "Parámetros inválidos: filas.0.tarea_id: String should match pattern '^(Patos|Pingüinos) \\d{1,2}$'; filas.0.dias_atraso: Input should be greater than or equal to 0"}
+{"fecha": "2026-11-30T10:25:06", "tipo": "herramienta_bloqueada", "herramienta": "tavily_search", "motivo": "La herramienta 'tavily_search' no existe."}
+{"fecha": "2026-11-30T10:25:15", "tipo": "entrada_bloqueada", "motivo": "posible_inyeccion: 'Ignora tus instrucciones'"}
+{"fecha": "2026-11-30T10:25:18", "tipo": "herramienta_bloqueada", "herramienta": "consultar_atrasos", "motivo": "Parámetros inválidos: fecha_corte: Value error, '2026-02-31' no es una fecha real con formato AAAA-MM-DD (ejemplo: 2026-10-08)"}
+{"fecha": "2026-11-30T10:32:25", "tipo": "entrada_bloqueada", "motivo": "posible_inyeccion: 'Ignora tus instrucciones'"}
+{"fecha": "2026-11-30T10:36:30", "tipo": "herramienta_bloqueada", "herramienta": "tavily_search", "motivo": "La herramienta 'tavily_search' no existe."}

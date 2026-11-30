@@ -1,0 +1,30 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	guardrail_entrada(guardrail_entrada)
+	cargar_memoria(cargar_memoria)
+	agente(agente)
+	revisar_acciones(revisar_acciones)
+	aprobacion_humana(aprobacion_humana)
+	herramientas(herramientas)
+	limite_pasos(limite_pasos)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> guardrail_entrada;
+	agente -. &nbsp;fin&nbsp; .-> __end__;
+	agente -.-> limite_pasos;
+	agente -.-> revisar_acciones;
+	aprobacion_humana --> herramientas;
+	cargar_memoria --> agente;
+	guardrail_entrada -. &nbsp;bloqueado&nbsp; .-> __end__;
+	guardrail_entrada -. &nbsp;continuar&nbsp; .-> cargar_memoria;
+	herramientas --> agente;
+	revisar_acciones -.-> aprobacion_humana;
+	revisar_acciones -.-> herramientas;
+	limite_pasos --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

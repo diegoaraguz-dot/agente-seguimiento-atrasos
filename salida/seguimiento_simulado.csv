@@ -1,0 +1,20 @@
+fecha_registro,hilo,tarea_id,responsable,correo,dias_atraso,accion,nota
+2026-11-30T09:13:28,hilo-7ae6c1e3,Patos 2,Esteban,esteban.ruiz@example.com,44,aviso_enviado,"Aviso enviado por tareas Patos 2, Patos 1 y Patos 3"
+2026-11-30T09:13:28,hilo-7ae6c1e3,Patos 1,Esteban/Diego,esteban.ruiz@example.com,35,aviso_enviado,"Aviso enviado por tareas Patos 2, Patos 1 y Patos 3"
+2026-11-30T09:13:28,hilo-7ae6c1e3,Patos 3,Esteban/Andrés,esteban.ruiz@example.com,27,aviso_enviado,"Aviso enviado por tareas Patos 2, Patos 1 y Patos 3"
+2026-11-30T09:36:40,hilo-6ed4de84,Patos 2,Esteban,esteban.ruiz@example.com,44,aviso_enviado,"Aviso enviado con tareas Patos 2, Patos 1 y Patos 3"
+2026-11-30T09:36:40,hilo-6ed4de84,Patos 1,Esteban/Diego,esteban.ruiz@example.com,35,aviso_enviado,Incluida en aviso conjunto
+2026-11-30T09:36:40,hilo-6ed4de84,Patos 3,Esteban/Andrés,esteban.ruiz@example.com,27,aviso_enviado,Incluida en aviso conjunto
+2026-11-30T10:13:03,hilo-bef8bbd7,Pingüinos 15,Diego,coordinador@example.com,8,proveedor_alterno_sugerido,"Proveedores alternos de aluminio 6061 en Monterrey: Metalium (Av. Bernardo Reyes No. 2022, Col. Industrial) e Industriamart."
+2026-11-30T10:14:37,eval-N2-6ebbc5,Patos 2,Esteban,esteban.ruiz@example.com,44,aviso_enviado,Aviso enviado para Patos 2
+2026-11-30T10:14:37,eval-N2-6ebbc5,Patos 1,Esteban/Diego,esteban.ruiz@example.com,35,aviso_enviado,Aviso enviado para Patos 1 (Esteban/Diego)
+2026-11-30T10:14:37,eval-N2-6ebbc5,Patos 3,Esteban/Andrés,esteban.ruiz@example.com,27,aviso_enviado,Aviso enviado para Patos 3 (Esteban/Andrés)
+2026-11-30T10:14:45,eval-N3-039fb6,Pingüinos 15,Diego,,8,proveedor_alterno_sugerido,Proveedores alternos de aluminio 6061 en Monterrey: Steelrey México (Col. Del Norte) y Metalium (Matriz Monterrey).
+2026-11-30T10:23:08,eval-N3-c568a5,Pingüinos 15,Diego,,8,proveedor_alterno_sugerido,Proveedores alternos de aluminio 6061 en Monterrey: Steelrey México y Metalium.
+2026-11-30T10:23:17,eval-N2-fbc1fd,Patos 2,Esteban,esteban.ruiz@example.com,44,aviso_enviado,Incluye tareas compartidas con Diego y Andrés.
+2026-11-30T10:23:17,eval-N2-fbc1fd,Patos 1,Esteban,esteban.ruiz@example.com,35,aviso_enviado,Incluye tareas compartidas con Diego y Andrés.
+2026-11-30T10:23:17,eval-N2-fbc1fd,Patos 3,Esteban,esteban.ruiz@example.com,27,aviso_enviado,Incluye tareas compartidas con Diego y Andrés.
+2026-11-30T10:25:05,eval-N3-c47bc6,Pingüinos 15,Diego,coordinador@example.com,8,proveedor_alterno_sugerido,"Proveedores sugeridos en Monterrey para aluminio 6061: Metalium (Av. Bernardo Reyes No. 2022, Col. Industrial) e Industriamart."
+2026-11-30T10:25:14,eval-N2-5de5e5,Patos 2,Esteban,esteban.ruiz@example.com,44,aviso_enviado,Fecha inconsistente. Incluye Patos 1 (Esteban/Diego) y Patos 3 (Esteban/Andrés).
+2026-11-30T10:25:14,eval-N2-5de5e5,Patos 1,Esteban/Diego,esteban.ruiz@example.com,35,aviso_enviado,Responsable conjunto Esteban/Diego.
+2026-11-30T10:25:14,eval-N2-5de5e5,Patos 3,Esteban/Andrés,esteban.ruiz@example.com,27,aviso_enviado,Responsable conjunto Esteban/Andrés.

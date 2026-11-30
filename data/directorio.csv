@@ -1,0 +1,10 @@
+nombre,alias,area,correo,telefono,rol
+Diego Araguz,Diego|Diego A.,Automatización,coordinador@example.com,+52 868 000 0001,coordinador
+Esteban Ruiz,Esteban,Soldadura,esteban.ruiz@example.com,+52 868 000 0002,tecnico
+Andrés Molina,Andrés|Andres,Automatización,andres.molina@example.com,+52 868 000 0003,tecnico
+Gerardo Pérez,Gerardo|Gerardo P,Diseño,gerardo.perez@example.com,+52 868 000 0004,disenador
+Fernando López,Fernando,Herramientas,fernando.lopez@example.com,+52 868 000 0005,tecnico
+Elena Sáenz,Elena,Herramientas,elena.saenz@example.com,+52 868 000 0006,tecnico
+Contacto Compras,Compras,Compras,compras@example.com,+52 868 000 0007,area
+Contacto Herramientas,Herramientas,Herramientas,herramientas@example.com,+52 868 000 0008,area
+Contacto Maquinados,Maquinados,Maquinados,maquinados@example.com,+52 868 000 0009,area
