@@ -17,7 +17,10 @@ import os
 import sys
 import uuid
 
+from . import guardia_salida
+from .auditoria import auditar
 from .config import cargar_config
+from .politica import aplicar_bloqueos, cargar_politica
 from .ejecucion import ejecutar_turno, silenciar_avisos_conocidos
 from .grafo import construir_grafo, crear_modelo
 from .mcp_cliente import cargar_herramientas_mcp
@@ -48,7 +51,13 @@ def observador(tipo: str, datos) -> None:
         print(f"  [bloqueada] {datos['nombre']}: {datos['motivo']}")
 
 
+ESPERA_HUMANA = {"segundos": 0.0}
+
+
 async def aprobador_consola(solicitud: dict) -> dict:
+    import time
+
+    inicio_espera = time.perf_counter()
     print("\n=== APROBACIÓN HUMANA REQUERIDA ===")
     respuesta = {}
     for s in solicitud["solicitudes"]:
@@ -62,16 +71,29 @@ async def aprobador_consola(solicitud: dict) -> dict:
         else:
             respuesta[s["id"]] = "rechazar"
     print("===================================\n")
+    ESPERA_HUMANA["segundos"] += time.perf_counter() - inicio_espera
     return respuesta
 
 
 async def principal(hilo: str | None, usuario: str) -> None:
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     silenciar_avisos_conocidos()
+    politica = cargar_politica()
+    intentos = aplicar_bloqueos(politica)  # antes de cualquier cliente de red
+    if politica.modo_local:
+        guardia_salida.activar(politica.hosts_permitidos)
     cfg = cargar_config()
     global MODELO_PRINCIPAL
     MODELO_PRINCIPAL = cfg.modelo.split(":")[-1]
     print(f"Agente de seguimiento de atrasos v{VERSION} · modelo {cfg.modelo} · fecha de corte {cfg.fecha_corte}")
+    if cfg.modo_local:
+        print(f"MODO LOCAL · inferencia en OVMS {cfg.url_ovms} · dispositivo declarado {cfg.dispositivo}")
+        print(f"Guardia de salida activa: solo {', '.join(politica.hosts_permitidos)} · política {politica.origen}")
+        for intento in intentos:
+            print(f"  [política] {intento}")
+            auditar("politica_override_ignorado", detalle=intento)
+    auditar("inicio", version=VERSION, modelo=cfg.modelo, modo_local=cfg.modo_local, dispositivo=cfg.dispositivo,
+            url_ovms=cfg.url_ovms, guardia_salida=guardia_salida.activa(), servicios_simulados=cfg.simular_servicios)
     print(f"Guardrails: {'activos' if cfg.guardrails else 'DESACTIVADOS'} · servicios {'simulados' if cfg.simular_servicios else 'reales'}"
           + (f" · respaldo {cfg.modelo_respaldo}" if cfg.modelo_respaldo else ""))
     faltan = cfg.faltantes()
@@ -134,12 +156,25 @@ async def principal(hilo: str | None, usuario: str) -> None:
                              "fecha_corte": cfg.fecha_corte.isoformat()},
                 "run_name": "agente_atrasos",
             }
+            import time
+
+            inicio = time.perf_counter()
+            ESPERA_HUMANA["segundos"] = 0.0
             try:
                 resultado = await ejecutar_turno(grafo, texto, config, aprobador_consola, observador)
             except Exception as error:  # noqa: BLE001 - p. ej. cuota del modelo agotada tras reintentos
+                auditar("turno", hilo=hilo, estado="error", error=type(error).__name__,
+                        segundos=round(time.perf_counter() - inicio, 2))
                 print(f"agente> No pude completar el turno ({type(error).__name__}: {error}). El hilo quedó guardado.")
                 continue
-            print(f"agente> {resultado.respuesta}\n")
+            espera = round(ESPERA_HUMANA["segundos"], 2)
+            segundos = round(time.perf_counter() - inicio - espera, 2)
+            auditar("turno", hilo=hilo, estado="ok", segundos=segundos, espera_humana=espera,
+                    herramientas=resultado.nombres_ejecutados,
+                    bloqueadas=[b["nombre"] for b in resultado.bloqueadas], modelo=cfg.modelo)
+            print(f"agente> {resultado.respuesta}")
+            print(f"  [latencia] {segundos} s · {cfg.modelo}" + (f" en {cfg.dispositivo}" if cfg.modo_local else "")
+                  + (f" (+{espera} s esperando tu aprobación)" if espera else "") + "\n")
 
 
 def main() -> None:

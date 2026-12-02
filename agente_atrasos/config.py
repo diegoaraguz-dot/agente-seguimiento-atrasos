@@ -65,6 +65,10 @@ class Config:
     correo_redirigir_a: str = ""
     tavily_api_key: str = ""
     mcp_url: str = ""
+    modo_local: bool = False
+    url_ovms: str = ""
+    dispositivo: str = ""
+    pensamiento: bool = False
 
     @property
     def archivo_paro(self) -> Path:
@@ -74,6 +78,8 @@ class Config:
     def faltantes(self) -> list[str]:
         """Lista de variables necesarias que no están configuradas (sin mostrar valores)."""
         falta = []
+        if self.modo_local:
+            return []  # en modo local no hay llaves de nube que revisar
         if self.modelo.startswith("google_genai") and not os.getenv("GOOGLE_API_KEY"):
             falta.append("GOOGLE_API_KEY")
         if self.modelo.startswith("groq") and not os.getenv("GROQ_API_KEY"):
@@ -91,6 +97,31 @@ class Config:
 
 
 def cargar_config() -> Config:
+    from .politica import cargar_politica
+
+    pol = cargar_politica()
+    cfg = _config_base()
+    if not pol.modo_local:
+        return cfg
+    a = pol.ajustable
+    from dataclasses import replace
+
+    return replace(
+        cfg,
+        modelo=f"ovms:{a.get('modelo', 'Qwen3-4B-int4-ov')}",
+        modelo_respaldo="",
+        simular_servicios=pol.servicios_simulados,
+        tavily_api_key="",
+        timeout_modelo=int(a.get("timeout_segundos", cfg.timeout_modelo)),
+        max_pasos=int(a.get("max_pasos", cfg.max_pasos)),
+        modo_local=True,
+        url_ovms=str(a.get("url_ovms", "http://127.0.0.1:8000/v3")),
+        dispositivo=str(a.get("dispositivo_declarado", "CPU")),
+        pensamiento=str(a.get("pensamiento", False)).lower() in {"true", "1", "si", "sí"},
+    )
+
+
+def _config_base() -> Config:
     fecha_txt = (os.getenv("FECHA_CORTE") or "").strip()
     fecha_corte = date.fromisoformat(fecha_txt) if fecha_txt else date.today()
     cuenta = os.getenv("GOOGLE_SERVICE_ACCOUNT_FILE")

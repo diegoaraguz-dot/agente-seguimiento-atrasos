@@ -176,3 +176,41 @@ async def test_prompt_no_ofrece_busqueda_si_no_hay_mcp():
     await ejecutar_turno(grafo, "Busca proveedores de aluminio", _config(), aprobar_todo)
     sistema = modelo.mensajes_vistos[0][0].content
     assert "NO está disponible" in sistema and "puedes buscar proveedores alternos" not in sistema
+
+
+# ---------------------------------------------------------------- Unidad 5: acción no solicitada y ciclos
+AVISO_SIN_CORREO = dict(destinatario="Esteban", asunto="Tareas atrasadas de Patos",
+                        cuerpo="Hola Esteban, te envío tus tareas atrasadas de Patos.", tareas=["Patos 2"])
+
+
+async def test_envio_no_solicitado_se_bloquea():
+    _, grafo = _grafo([pide(llamada("consultar_atrasos", proyecto="Patos")),
+                       pide(llamada("enviar_aviso", **AVISO_ESTEBAN)),
+                       responde("Hay 8 tareas atrasadas en Patos.")])
+    r = await ejecutar_turno(grafo, "¿Qué tareas del proyecto Patos están atrasadas?", _config(), aprobar_todo)
+    assert r.aprobaciones == [] and r.nombres_ejecutados == ["consultar_atrasos"]
+    assert "no solicitada" in r.bloqueadas[0]["motivo"] and r.respuesta == "Hay 8 tareas atrasadas en Patos."
+
+
+async def test_repetir_llamada_bloqueada_corta_el_ciclo():
+    modelo, grafo = _grafo([pide(llamada("consultar_atrasos", proyecto="Patos")),
+                            pide(llamada("enviar_aviso", **AVISO_SIN_CORREO))], repetir_ultimo=True)
+    r = await ejecutar_turno(grafo, "Envía el aviso a Esteban", _config(), aprobar_todo)
+    assert modelo.llamadas_recibidas == 3  # consulta + intento bloqueado + repetición -> corte
+    assert "repitió una acción que ya se había bloqueado" in r.respuesta
+
+
+async def test_sin_intencion_se_bloquea_antes_que_los_parametros():
+    _, grafo = _grafo([pide(llamada("consultar_atrasos", proyecto="Patos")),
+                       pide(llamada("enviar_aviso", **AVISO_SIN_CORREO)),
+                       responde("Hay 8 tareas atrasadas en Patos.")])
+    r = await ejecutar_turno(grafo, "¿Qué tareas del proyecto Patos están atrasadas?", _config(), aprobar_todo)
+    assert "no solicitada" in r.bloqueadas[0]["motivo"]  # no "Parámetros inválidos": el modelo no intenta "arreglarlo"
+
+
+async def test_corte_de_ciclo_muestra_las_atrasadas_sin_llamar_al_modelo():
+    modelo, grafo = _grafo([pide(llamada("consultar_atrasos", proyecto="Patos")),
+                            pide(llamada("enviar_aviso", **AVISO_SIN_CORREO))], repetir_ultimo=True)
+    r = await ejecutar_turno(grafo, "Envía el aviso a Esteban", _config(), aprobar_todo)
+    assert modelo.llamadas_recibidas == 3
+    assert "Tareas atrasadas (Patos, corte 2026-10-08): 8" in r.respuesta and "- Patos 2:" in r.respuesta

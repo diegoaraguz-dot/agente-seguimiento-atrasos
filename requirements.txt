@@ -7,6 +7,9 @@ langchain-core==1.8.5
 langchain-google-genai==4.5.3
 langchain-groq==1.2.1
 langchain-mcp-adapters==0.3.2
+# Unidad 5: modelo local servido por OVMS con API compatible con OpenAI
+langchain-openai==1.8.5
+openai==3.61.0
 langsmith==0.16.2
 pydantic==2.14.4
 python-dotenv==1.2.4
@@ -14,6 +17,8 @@ openpyxl==3.1.5
 gspread==6.2.1
 google-auth==2.63.1
 aiosqlite==0.22.1
+# SBOM (Unidad 5)
+cyclonedx-bom==9.0.1
 # pruebas
 pytest==9.2.0
 pytest-asyncio==1.5.0

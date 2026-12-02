@@ -1,0 +1,22 @@
+# Política como configuración (Unidad 5).
+#
+# [bloqueada]  Seguridad y soberanía. Solo se cambia editando este archivo y revisando el cambio
+#              (commit en Git). Ni el agente, ni el usuario en el chat, ni las variables del .env
+#              pueden modificarla: si el .env intenta contradecirla, se ignora y queda en la auditoría.
+# [ajustable]  Operación y rendimiento. Se puede cambiar aquí o con variables del .env.
+
+[bloqueada]
+modo_local = true                                   # inferencia local y sin servicios en la nube
+hosts_permitidos = ["127.0.0.1", "localhost", "::1"] # guardia de salida: único destino de red permitido
+herramientas_permitidas = ["consultar_atrasos", "buscar_contacto", "guardar_memoria", "registrar_en_hoja", "enviar_aviso"]
+aprobacion_humana = ["enviar_aviso"]                # acciones que siempre pausan para el coordinador
+servicios_simulados = true                          # correo y hoja se escriben en salida/ (no salen de la máquina)
+trazas_remotas = false                              # LangSmith apagado: la auditoría es local (salida/auditoria.jsonl)
+
+[ajustable]
+modelo = "Qwen3-1.7B-int4-ov"                         # nombre con que OVMS sirve el modelo
+url_ovms = "http://127.0.0.1:8000/v3"              # endpoint OpenAI-compatible de OVMS, solo en localhost
+dispositivo_declarado = "GPU"                       # CPU, GPU o NPU (debe coincidir con --target_device de OVMS)
+pensamiento = false                                 # Qwen3: false = sin bloque de razonamiento (menos latencia)
+timeout_segundos = 120
+max_pasos = 8

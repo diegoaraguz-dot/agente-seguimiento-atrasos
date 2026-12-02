@@ -131,6 +131,13 @@ def main() -> None:
     parser.add_argument("--reevaluar", action="store_true", help="Recalifica resultados/resultados.json sin llamar al modelo")
     args = parser.parse_args()
     silenciar_avisos_conocidos()
+    from agente_atrasos import guardia_salida
+    from agente_atrasos.politica import aplicar_bloqueos, cargar_politica
+
+    politica = cargar_politica()
+    aplicar_bloqueos(politica)
+    if politica.modo_local:
+        guardia_salida.activar(politica.hosts_permitidos)
     if args.reevaluar:
         reevaluar()
         return

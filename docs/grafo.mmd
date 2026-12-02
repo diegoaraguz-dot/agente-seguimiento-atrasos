@@ -12,6 +12,7 @@ graph TD;
 	aprobacion_humana(aprobacion_humana)
 	herramientas(herramientas)
 	limite_pasos(limite_pasos)
+	cierre_local(cierre_local)
 	__end__([<p>__end__</p>]):::last
 	__start__ --> guardrail_entrada;
 	agente -. &nbsp;fin&nbsp; .-> __end__;
@@ -21,9 +22,11 @@ graph TD;
 	cargar_memoria --> agente;
 	guardrail_entrada -. &nbsp;bloqueado&nbsp; .-> __end__;
 	guardrail_entrada -. &nbsp;continuar&nbsp; .-> cargar_memoria;
-	herramientas --> agente;
+	herramientas -.-> agente;
+	herramientas -.-> cierre_local;
 	revisar_acciones -.-> aprobacion_humana;
 	revisar_acciones -.-> herramientas;
+	cierre_local --> __end__;
 	limite_pasos --> __end__;
 	classDef default fill:#f2f0ff,line-height:1.2
 	classDef first fill-opacity:0

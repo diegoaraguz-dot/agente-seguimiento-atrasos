@@ -22,3 +22,5 @@ class EstadoAgente(MessagesState):
     bloqueado: bool                                # True si el guardrail de entrada detuvo el turno
     decisiones: list[dict]                         # veredicto de guardrails/aprobación por llamada pendiente
     uso: Annotated[dict[str, int], sumar_uso]      # herramientas ejecutadas en la sesión -> límites de uso
+    bloqueadas_turno: list[str]                    # firmas de llamadas ya bloqueadas en el turno -> corte de ciclos
+    ejecutadas_turno: list[str]                    # firmas de llamadas ya ejecutadas en el turno (modo local)

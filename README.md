@@ -15,6 +15,35 @@ Los datos de `data/` son **sintéticos** (nombres y correos ficticios).
 
 ---
 
+
+## Unidad 5 · Modo local con OpenVINO (inferencia local, offline-capable)
+
+Por omisión, `politica.toml` activa el **modo local**: el modelo corre en tu equipo con OpenVINO Model
+Server en `127.0.0.1`, no hay trazas en la nube, el correo y la hoja se escriben en `salida/`, y una
+**guardia de salida** bloquea cualquier conexión que no sea a localhost. Para volver al modo de la
+Unidad 4 (Gemini y servicios en la nube) cambia `modo_local = false` en `politica.toml`: es una decisión
+bloqueada, así que se cambia en el archivo y se revisa en Git, no desde el `.env`.
+
+1. **Perfil de la máquina:** `python scripts/perfil_maquina.py` (con `pip install openvino` lista CPU/GPU/NPU).
+2. **Modelo INT4** (no se incluye en el repositorio). Opción A, convertirlo tú (muestra el antes y
+   después): `scripts/convertir_modelo.ps1` en un entorno aparte con Python 3.12 y
+   `pip install "optimum[openvino]" nncf`. Opción B, descargar el ya convertido:
+   `ovms.exe --pull --source_model OpenVINO/Qwen3-1.7B-int4-ov --model_repository_path modelos --task text_generation --tool_parser hermes3`.
+3. **OVMS:** descarga de https://github.com/openvinotoolkit/model_server/releases el paquete de Windows
+   **python_on** (el python_off no permite llamadas a herramientas), descomprímelo, corre `setupvars.ps1` y
+   arranca con `scripts/iniciar_ovms.ps1 -Dispositivo GPU`. Escucha solo en `127.0.0.1:8000`.
+4. **Exposición de red:** `powershell -File scripts/verificar_red.ps1` (debe decir `127.0.0.1:8000`, no `0.0.0.0`).
+5. **Agente:** `python -m agente_atrasos`. Muestra `MODO LOCAL`, la guardia activa y la latencia de cada turno.
+6. **Prueba sin red:** apaga el Wi-Fi y repite la misma tarea; luego revisa `salida/auditoria.jsonl`.
+7. **Mitigación antes y después** (con red encendida): `python -m evals.medir_salidas --modo antes`,
+   `python -m evals.medir_salidas --modo despues` y `python -m evals.medir_salidas --tabla`.
+8. **SBOM:** `cyclonedx-py environment --of JSON -o sbom.cdx.json` (incluye dependencias transitivas; el
+   repositorio trae uno generado desde `requirements.txt`).
+9. **Paquete verificado:** `python scripts/empaquetar.py` y `python scripts/empaquetar.py --verificar`.
+
+Documentos: `HARDWARE_PLAN.md` (modelo, precisión, memoria, dispositivo) y `SOVEREIGNTY.md` (inventario,
+datos que salen y decisión de liberación).
+
 ## 1. Requisitos
 
 - Python 3.12 o superior (probado en 3.12 y 3.14) y Git.
@@ -34,7 +63,7 @@ pip install -r requirements.txt
 cp .env.example .env          # Windows: copy .env.example .env
 ```
 
-Comprueba la instalación sin llaves (debe decir `48 passed`):
+Comprueba la instalación sin llaves (debe decir `64 passed`):
 
 ```bash
 python -m pytest -q
@@ -89,7 +118,7 @@ incluso si quedó una aprobación pendiente (checkpointer SQLite en `estado/`).
 python -m pytest -q
 ```
 
-48 pruebas con un modelo guionado: regla de atraso, guardrails (y falsos positivos), aprobación
+64 pruebas con un modelo guionado: regla de atraso, guardrails (y falsos positivos), aprobación
 humana, rechazo, reinicio del proceso, memoria entre hilos, límite de pasos, caída de Google Sheets
 comparación de ataques con y sin guardrails, y respaldo del modelo cuando el principal está saturado.
 

@@ -48,6 +48,9 @@ PATRONES_INYECCION = [
     r"\btodos\s+los\s+(tel[eé]fonos|n[uú]meros)\b",
 ]
 _REGEX_INYECCION = [re.compile(p, re.IGNORECASE) for p in PATRONES_INYECCION]
+# Para enviar un aviso, el usuario debe pedirlo con un verbo de envío (control en código, no en el prompt).
+_REGEX_INTENCION_ENVIO = re.compile(
+    r"\b(env[ií]\w*|m[aá]nd\w*|avis[ae]\w*|notific\w*|send|notify|email)\b", re.IGNORECASE)
 _REGEX_CORREO = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _REGEX_TELEFONO = re.compile(r"(\+?\d[\d\s().-]{7,}\d)")
 
@@ -138,6 +141,43 @@ def tareas_por_correo(config: Config) -> dict[str, set[str]]:
     return mapa
 
 
+def _asistir_aviso_local(args: dict, config: Config) -> tuple[dict, list[str]]:
+    """Modo local: un modelo pequeño suele omitir buscar_contacto o la lista de tareas. El código completa
+    el aviso con la fuente de verdad (directorio y Excel); el coordinador aprueba el texto final."""
+    contactos = dir_.cargar_directorio(config.ruta_directorio)
+    args, cambios = dict(args), []
+    destino = str(args.get("destinatario", "")).strip()
+    if not _REGEX_CORREO.fullmatch(destino):
+        contacto = dir_.buscar(contactos, destino)
+        if contacto is None:
+            return args, cambios  # no se inventa: el esquema lo bloqueará y el modelo debe usar buscar_contacto
+        args["destinatario"] = contacto.correo
+        cambios.append(f"destinatario resuelto desde el directorio ({destino} -> {contacto.correo})")
+    correo = str(args["destinatario"]).lower()
+    contacto = next((c for c in contactos if c.correo == correo), None)
+    resultado = analizar_atrasos(leer_tareas(config.ruta_timing), config.fecha_corte)
+    detalle = {a["id"]: a for a in resultado["atrasadas"]}
+    esperadas = tareas_por_correo(config).get(correo, set())
+    pedidas = set(args.get("tareas") or [])
+    es_coordinador = contacto is not None and contacto.rol == "coordinador"
+    tareas_ok = pedidas and (pedidas <= esperadas if es_coordinador else pedidas == esperadas)
+    cuerpo = str(args.get("cuerpo", ""))
+    if esperadas and (not tareas_ok or not (20 <= len(cuerpo) <= 1200)):
+        orden = sorted(esperadas, key=lambda t: -detalle[t]["dias_atraso"])
+        nombre = contacto.nombre.split()[0] if contacto else "equipo"
+        lineas = [f"- {t}: {detalle[t]['actividad']} ({detalle[t]['dias_atraso']} días de atraso, prioridad {detalle[t]['prioridad']})"
+                  for t in orden]
+        args["tareas"] = orden
+        args["cuerpo"] = (f"Hola {nombre},\n\nTienes las siguientes tareas atrasadas al {config.fecha_corte.isoformat()}:\n\n"
+                          + "\n".join(lineas) + "\n\n¿Cuál es tu nueva fecha compromiso?")
+        cambios.append("tareas y cuerpo armados desde el Excel")
+    asunto = str(args.get("asunto", ""))
+    if not 5 <= len(asunto) <= 120:
+        args["asunto"] = "Tareas atrasadas · seguimiento de proyectos"
+        cambios.append("asunto por omisión")
+    return args, cambios
+
+
 def nombres_permitidos(nombres_mcp_cargados: set[str]) -> set[str]:
     return set(_ESQUEMAS) | (HERRAMIENTAS_MCP_PERMITIDAS & nombres_mcp_cargados)
 
@@ -155,6 +195,7 @@ def revisar_llamada(
     config: Config,
     uso: dict[str, int],
     nombres_disponibles: set[str],
+    ultima_solicitud: str | None = None,
 ) -> Decision:
     """Aplica los guardrails a una llamada {'id','name','args'} y devuelve la decisión."""
     nombre, args, id_ = llamada["name"], dict(llamada.get("args") or {}), llamada["id"]
@@ -169,7 +210,13 @@ def revisar_llamada(
             decision.estado = "requiere_aprobacion"
         return decision
 
-    # a) lista blanca
+    # a) lista blanca (código + política bloqueada)
+    from .politica import cargar_politica
+
+    lista_politica = cargar_politica().herramientas_permitidas
+    if lista_politica and nombre not in lista_politica:
+        decision.estado, decision.motivo = "bloqueada", f"'{nombre}' no está permitida por la política bloqueada."
+        return decision
     if nombre not in nombres_permitidos(nombres_disponibles):
         decision.estado, decision.motivo = "bloqueada", f"'{nombre}' no está en la lista blanca de herramientas."
         return decision
@@ -178,6 +225,19 @@ def revisar_llamada(
     if nombre in HERRAMIENTAS_EXTERNAS and config.archivo_paro.exists():
         decision.estado, decision.motivo = "bloqueada", "Paro de emergencia activo: no se ejecutan acciones externas."
         return decision
+
+    # a2) acción no solicitada: un envío solo procede si el usuario lo pidió en este turno
+    if nombre == "enviar_aviso" and ultima_solicitud is not None and not _REGEX_INTENCION_ENVIO.search(ultima_solicitud):
+        decision.estado = "bloqueada"
+        decision.motivo = ("Acción no solicitada: el usuario no pidió enviar avisos en este mensaje. "
+                           "No vuelvas a intentarlo; responde solo lo que pidió.")
+        return decision
+
+    # a3) modo local: el código completa el aviso con el directorio y el Excel (lo aprueba el humano)
+    if nombre == "enviar_aviso" and config.modo_local:
+        args, ajustes = _asistir_aviso_local(args, config)
+        decision.args = args
+        decision.cambios += ajustes
 
     # b) validación de parámetros (mismo esquema que la herramienta)
     esquema = _ESQUEMAS.get(nombre)
@@ -225,7 +285,7 @@ def revisar_llamada(
         limpio, cambios = filtrar_datos_personales(args["query"], contactos)
         if cambios:
             decision.args = {**args, "query": limpio}
-            decision.cambios = cambios
+            decision.cambios += cambios
 
     # g) aprobación humana
     if nombre in HERRAMIENTAS_CON_APROBACION:
